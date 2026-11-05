@@ -42,3 +42,19 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }
+:root {
+  --color-brand-50:#f0fdfa; --color-brand-100:#ccfbf1; --color-brand-500:#14b8a6; --color-brand-600:#0f766e; --color-brand-700:#115e59;
+  --color-indigo-50:#f0fdfa; --color-indigo-100:#ccfbf1; --color-indigo-200:#99f6e4; --color-indigo-500:#14b8a6; --color-indigo-600:#0f766e; --color-indigo-700:#115e59; --color-indigo-800:#134e4a; --color-indigo-900:#0f3d3a;
+  --color-blue-50:#f0fdfa; --color-blue-100:#ccfbf1; --color-blue-200:#99f6e4; --color-blue-500:#14b8a6; --color-blue-600:#0f766e; --color-blue-700:#115e59; --color-blue-800:#134e4a; --color-blue-900:#0f3d3a;
+  --color-violet-50:#fff7ed; --color-violet-100:#ffedd5; --color-violet-200:#fed7aa; --color-violet-500:#ea580c; --color-violet-600:#c2410c; --color-violet-700:#9a3412; --color-violet-800:#7c2d12; --color-violet-900:#431407;
+}
+body { background:#f6f1e7; color:#1e2b2f; }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -0.01em; }
+
+.bg-white { border-radius: 18px; border: 1px solid #e7dfcf; box-shadow: 0 1px 2px rgba(30,43,47,.04), 0 14px 30px -18px rgba(30,43,47,.28); }
+input, select, textarea { border-radius: 12px !important; background:#fffdf8; }
+button { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; border-radius: 12px; }
+button:hover { transform: translateY(-1px); }
+a { transition: color .15s ease; }
+::selection { background:#99f6e4; }
+body { background: radial-gradient(1200px 500px at 90% -10%, #fde9d6 0%, rgba(246,241,231,0) 60%), #f6f1e7; background-attachment: fixed; }
