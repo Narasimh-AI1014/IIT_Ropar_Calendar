@@ -24,3 +24,15 @@ body {
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
 }
+:root {
+  --color-brand-50:#fdf2ec; --color-brand-100:#fbe3d4; --color-brand-500:#c9693b; --color-brand-600:#a8481f; --color-brand-700:#8a3a18;
+  --color-indigo-50:#fdf2ec; --color-indigo-100:#fbe3d4; --color-indigo-200:#f6c7a8; --color-indigo-500:#c9693b; --color-indigo-600:#a8481f; --color-indigo-700:#8a3a18; --color-indigo-800:#6e2e14; --color-indigo-900:#4a1f0e;
+  --color-blue-50:#fdf2ec; --color-blue-100:#fbe3d4; --color-blue-200:#f6c7a8; --color-blue-500:#c9693b; --color-blue-600:#a8481f; --color-blue-700:#8a3a18; --color-blue-800:#6e2e14; --color-blue-900:#4a1f0e;
+  --color-slate-800:#1e2b2f; --color-slate-900:#16211f; --color-slate-950:#111a19;
+}
+body { background:#f3eee4; color:#1e2b2f; }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -0.01em; }
+.bg-white { border-radius: 18px; border: 1px solid #ddd3bf; box-shadow: 0 1px 2px rgba(30,43,47,.04), 0 14px 30px -18px rgba(30,43,47,.3); }
+input, select, textarea { border-radius: 12px !important; background:#fffdf8; }
+button { transition: transform .15s ease, box-shadow .15s ease; border-radius: 12px; }
+button:hover { transform: translateY(-1px); }
