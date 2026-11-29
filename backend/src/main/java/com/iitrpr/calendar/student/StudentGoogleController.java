@@ -89,6 +89,7 @@ public class StudentGoogleController {
         try {
             t = google.exchangeCode(code);
         } catch (GoogleApiException e) {
+            log.warn("Google code exchange failed for {}: {}", user.getEmail(), e.getMessage());
             throw new BadRequestException("Google did not accept the sign-in. Please try again.");
         }
 
