@@ -1,6 +1,11 @@
 import axios from "axios";
 
-export const http = axios.create({ baseURL: import.meta.env.VITE_API_URL });
+// Production builds always talk to the Render backend; dev uses the Vite /api proxy.
+export const API_BASE_URL = import.meta.env.PROD
+  ? "https://iit-ropar-calendar-458h.onrender.com/api"
+  : import.meta.env.VITE_API_URL || "/api";
+
+export const http = axios.create({ baseURL: API_BASE_URL });
 
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");

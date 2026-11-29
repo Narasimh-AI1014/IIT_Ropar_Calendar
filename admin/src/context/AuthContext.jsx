@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import axios from "axios";
+import { API_BASE_URL } from "../api/http";
 
 const AuthContext = createContext(null);
 
@@ -18,7 +19,7 @@ export function AuthProvider({ children }) {
   // Called by the Login page with the Google ID token.
   // The backend checks the token and our database, then gives us its own token.
   const loginWithGoogle = async (idToken) => {
-    const base = import.meta.env.VITE_API_URL || "/api";
+    const base = API_BASE_URL;
     const res = await axios.post(`${base}/auth/google`, {
       idToken,
       callingSite: window.location.origin,
