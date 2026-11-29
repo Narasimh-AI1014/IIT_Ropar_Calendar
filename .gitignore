@@ -1,0 +1,4 @@
+
+# Local backend secrets (Render uses environment variables instead)
+backend/secrets.yml
+secrets.yml
