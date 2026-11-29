@@ -20,8 +20,8 @@ export const PORTAL = {
   ],
 
   otherPortals: [
-    { label: "Faculty", href: env.VITE_FACULTY_PORTAL_URL || "http://localhost:5176" },
-    { label: "Admin", href: env.VITE_ADMIN_PORTAL_URL || "http://localhost:5175" },
+    { label: "Faculty", href: env.VITE_FACULTY_PORTAL_URL || (env.PROD ? "https://iit-ropar-calendar-66kb.vercel.app" : "http://localhost:5176") },
+    { label: "Admin", href: env.VITE_ADMIN_PORTAL_URL || (env.PROD ? "https://iit-ropar-calendar.vercel.app" : "http://localhost:5175") },
   ],
 
   login: {

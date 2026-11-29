@@ -19,8 +19,8 @@ export const PORTAL = {
   topAction: { to: "/events/new", label: "New post", icon: CalendarPlus },
 
   otherPortals: [
-    { label: "Student", href: env.VITE_STUDENT_PORTAL_URL || "http://localhost:5173" },
-    { label: "Admin", href: env.VITE_ADMIN_PORTAL_URL || "http://localhost:5175" },
+    { label: "Student", href: env.VITE_STUDENT_PORTAL_URL || (env.PROD ? "https://iit-ropar-calendar-nbs1.vercel.app" : "http://localhost:5173") },
+    { label: "Admin", href: env.VITE_ADMIN_PORTAL_URL || (env.PROD ? "https://iit-ropar-calendar.vercel.app" : "http://localhost:5175") },
   ],
 
   login: {
