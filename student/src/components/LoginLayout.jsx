@@ -52,10 +52,6 @@ export default function LoginLayout({ portal, error, children }) {
             <li><Check /> <span>Use your <b>@iitrpr.ac.in</b> institute Google account.</span></li>
             {L.notes.map((n) => <li key={n}><Check /> <span>{n}</span></li>)}
           </ul>
-          <div className="lg-switch">
-            <span>Other portals:</span>
-            {portal.otherPortals.map((p) => <a key={p.label} href={p.href}>{p.label}</a>)}
-          </div>
         </section>
       </main>
 
