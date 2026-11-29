@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
@@ -29,10 +29,12 @@ app:
     client-id: ${GOOGLE_CLIENT_ID:976396022398-932sfkphj4d9il65hlq22krprbhef2fu.apps.googleusercontent.com}
     allowed-domain: ${ALLOWED_DOMAIN:iitrpr.ac.in}
   cors:
-    allowed-origins:
-      - http://localhost:5173
-      - http://localhost:5175
-      - http://localhost:5176
+    # Comma-separated list of frontend origins allowed to call the API
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5175,http://localhost:5176}
+  portals:
+    student: ${STUDENT_PORTAL_URL:http://localhost:5173}
+    admin: ${ADMIN_PORTAL_URL:http://localhost:5175}
+    faculty: ${FACULTY_PORTAL_URL:http://localhost:5176}
 
 springdoc:
   api-docs:

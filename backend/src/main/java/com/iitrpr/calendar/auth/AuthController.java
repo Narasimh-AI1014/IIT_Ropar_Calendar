@@ -9,6 +9,7 @@ import com.iitrpr.calendar.errors.BadRequestException;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,6 +29,31 @@ public class AuthController {
 
     @Autowired
     private JwtService jwtService;
+
+    // Portal origins, e.g. https://student.example.com (comma-separated lists allowed).
+    // Defaults keep local development on ports 5173 / 5175 / 5176 working.
+    @Value("${app.portals.student:http://localhost:5173}")
+    private String studentPortals;
+
+    @Value("${app.portals.admin:http://localhost:5175}")
+    private String adminPortals;
+
+    @Value("${app.portals.faculty:http://localhost:5176}")
+    private String facultyPortals;
+
+    private static boolean matchesPortal(String site, String portals) {
+        if (site == null) return false;
+        String normalized = site.trim().replaceAll("/+$", "").toLowerCase(Locale.ROOT);
+        for (String p : portals.split(",")) {
+            String candidate = p.trim().replaceAll("/+$", "").toLowerCase(Locale.ROOT);
+            if (!candidate.isEmpty() && candidate.equals(normalized)) return true;
+        }
+        return false;
+    }
+
+    private boolean isStudentPortal(String site) { return matchesPortal(site, studentPortals); }
+    private boolean isAdminPortal(String site) { return matchesPortal(site, adminPortals); }
+    private boolean isFacultyPortal(String site) { return matchesPortal(site, facultyPortals); }
 
     @PostMapping("/google")
     public ResponseEntity<Map<String, Object>> loginWithGoogle(
@@ -72,21 +98,21 @@ public class AuthController {
 
         if (user == null) {
 
-            if (requestedSite.contains("5173")) {
+            if (isStudentPortal(requestedSite)) {
 
                 // Student Portal
                 appUserRepository.createStudentIfNotExists(
                         email, name
                 );
 
-            } else if (requestedSite.contains("5176")) {
+            } else if (isFacultyPortal(requestedSite)) {
 
                 // Faculty Portal
                 appUserRepository.createFacultyIfNotExists(
                         email, name
                 );
 
-            } else if (requestedSite.contains("5175")) {
+            } else if (isAdminPortal(requestedSite)) {
 
                 // Admin Portal: no automatic registration
                 throw new BadRequestException(
@@ -153,7 +179,7 @@ public class AuthController {
             String callingSite) {
 
         if ("STUDENT".equals(role)
-                && !callingSite.contains("5173")) {
+                && !isStudentPortal(callingSite)) {
 
             throw new BadRequestException(
                     "Access Denied: Student accounts are restricted "
@@ -162,7 +188,7 @@ public class AuthController {
         }
 
         if ("ADMIN".equals(role)
-                && !callingSite.contains("5175")) {
+                && !isAdminPortal(callingSite)) {
 
             throw new BadRequestException(
                     "Access Denied: Admin credentials must login "
@@ -171,7 +197,7 @@ public class AuthController {
         }
 
         if ("FACULTY".equals(role)
-                && !callingSite.contains("5176")) {
+                && !isFacultyPortal(callingSite)) {
 
             throw new BadRequestException(
                     "Access Denied: Faculty credentials must login "
