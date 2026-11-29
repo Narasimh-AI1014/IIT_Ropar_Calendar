@@ -1,0 +1,281 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import ProtectedRoute from "./ProtectedRoute";
+import StudentLayout from "../layouts/StudentLayout";
+import Login from "../pages/auth/Login";
+import Today from "../pages/student/Today";
+import Timetable from "../pages/student/Timetable";
+import Campus from "../pages/student/Campus";
+import Preferences from "../pages/student/Preferences";
+import Sync from "../pages/student/Sync";
+
+export default function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<StudentLayout />}>
+          <Route path="/" element={<Today />} />
+          <Route path="/week" element={<Timetable />} />
+          <Route path="/campus" element={<Campus />} />
+          <Route path="/preferences" element={<Preferences />} />
+          <Route path="/sync" element={<Sync />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}import { NavLink, Outlet } from "react-router-dom";
+import { CalendarCheck, CalendarDays, Landmark, SlidersHorizontal, RefreshCw, LogOut, AlertTriangle } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useStudentData } from "../context/StudentDataContext";
+
+const NAV = [
+  { to: "/", label: "Today", icon: CalendarCheck, end: true },
+  { to: "/week", label: "Week", icon: CalendarDays },
+  { to: "/campus", label: "Campus", icon: Landmark },
+  { to: "/preferences", label: "Courses", icon: SlidersHorizontal },
+  { to: "/sync", label: "Sync", icon: RefreshCw },
+];
+
+const initials = (name = "") =>
+  name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+
+function Skeleton() {
+  return (
+    <div className="animate-pulse space-y-4">
+      <div className="h-44 rounded-2xl bg-gray-200" />
+      <div className="h-72 rounded-2xl bg-gray-200" />
+    </div>
+  );
+}
+
+export default function StudentLayout() {
+  const { user, logout } = useAuth();
+  const { isLoading, isError } = useStudentData();
+
+  return (
+    <div className="min-h-screen bg-paper">
+      <header className="sticky top-0 z-20 border-b bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-brand-600 text-white">
+              <CalendarDays className="h-5 w-5" />
+            </div>
+            <p className="font-display text-lg font-bold leading-none tracking-tight text-ink">
+              Academic Calendar <span className="ml-1 font-sans text-sm font-normal text-gray-500">IIT Ropar</span>
+            </p>
+          </div>
+
+          <nav className="hidden items-center gap-1 sm:flex">
+            {NAV.map(({ to, label, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100 hover:text-ink"
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink text-sm font-semibold text-white" title={user?.name}>
+              {initials(user?.name)}
+            </div>
+            <button onClick={logout} title="Log out" aria-label="Log out" className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-ink">
+              <LogOut className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:pb-10">
+        {isLoading ? (
+          <Skeleton />
+        ) : isError ? (
+          <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+            <AlertTriangle className="h-5 w-5" /> Could not load your data. Please refresh or try again later.
+          </div>
+        ) : (
+          <Outlet />
+        )}
+      </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-white sm:hidden">
+        <div className="grid grid-cols-5">
+          {NAV.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${isActive ? "text-brand-600" : "text-gray-400"}`
+              }
+            >
+              <Icon className="h-5 w-5" /> {label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+    </div>
+  );
+}import { Check, Lock } from "lucide-react";
+import { useStudentData } from "../../context/StudentDataContext";
+
+export default function Preferences() {
+  const { courses, electiveIds, toggleElective } = useStudentData();
+  const core = courses.filter((c) => c.type === "CORE");
+  const electives = courses.filter((c) => c.type === "ELECTIVE");
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Preferences</h1>
+        <p className="mt-1 text-sm text-gray-500">
+          Choose your electives. Your timetable and calendar will only show what you pick.
+        </p>
+      </div>
+
+      <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">Core subjects</h2>
+            <p className="text-sm text-gray-500">Assigned automatically for your program and semester.</p>
+          </div>
+          <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
+            {core.length} subjects
+          </span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {core.map((c) => (
+            <div key={c.id} className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+              <div className="grid h-9 w-9 place-items-center rounded-lg bg-white text-gray-400 shadow-sm">
+                <Lock className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-900">{c.name}</p>
+                <p className="text-xs text-gray-500">{c.code}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div className="mb-3 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-900">Your electives</h2>
+            <p className="text-sm text-gray-500">Tap a card to add or remove it.</p>
+          </div>
+          <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">
+            {electiveIds.length} selected
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {electives.map((c) => {
+            const selected = electiveIds.includes(c.id);
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => toggleElective(c.id)}
+                className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition ${
+                  selected
+                    ? "border-brand-500 bg-brand-50"
+                    : "border-gray-200 bg-white hover:border-brand-200 hover:bg-gray-50"
+                }`}
+              >
+                <div
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 transition ${
+                    selected ? "border-brand-600 bg-brand-600 text-white" : "border-gray-300 text-transparent"
+                  }`}
+                >
+                  <Check className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-gray-900">{c.name}</p>
+                  <p className="text-xs text-gray-500">{c.code} · Elective</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}import { Globe, CircleCheck, BellRing, RefreshCw, ShieldCheck } from "lucide-react";
+import { useStudentData } from "../../context/StudentDataContext";
+
+const STEPS = [
+  { title: "Install the Chrome extension", text: "Add the IIT Academic Calendar extension and pin it to the toolbar." },
+  { title: "Connect once", text: "Click the extension, press Connect, and allow access to Google Calendar." },
+  { title: "Relax", text: "New classes, quizzes and events are added automatically." },
+];
+
+const FEATURES = [
+  { icon: RefreshCw, title: "Automatic updates", text: "The extension checks for changes every 15 minutes." },
+  { icon: BellRing, title: "Instant alerts", text: "You get a notification when a quiz or event is added." },
+  { icon: ShieldCheck, title: "Safe by design", text: "It only creates its own calendar, called University Timetable. Your other calendars are never touched." },
+];
+
+export default function Sync() {
+  const { mySlots, events } = useStudentData();
+
+  return (
+    <div className="space-y-6">
+      <section className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-700 p-6 text-white shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15">
+            <Globe className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold">Sync to Google Calendar</h1>
+            <p className="text-sm text-brand-100">Set it up once. It stays up to date.</p>
+          </div>
+        </div>
+        <p className="mt-4 text-sm text-brand-100">
+          Ready to sync: <span className="font-semibold text-white">{mySlots.length} weekly classes</span> and{" "}
+          <span className="font-semibold text-white">{events.length} events</span>.
+        </p>
+      </section>
+
+      <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
+        <h2 className="mb-4 text-lg font-semibold text-gray-900">How to set it up</h2>
+        <ol className="space-y-4">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="flex gap-4">
+              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
+                {i + 1}
+              </div>
+              <div>
+                <p className="font-medium text-gray-900">{s.title}</p>
+                <p className="text-sm text-gray-500">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        {FEATURES.map(({ icon: Icon, title, text }) => (
+          <div key={title} className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600">
+              <Icon className="h-5 w-5" />
+            </div>
+            <p className="mt-3 font-medium text-gray-900">{title}</p>
+            <p className="mt-1 text-sm text-gray-500">{text}</p>
+          </div>
+        ))}
+      </section>
+
+      <p className="flex items-center gap-2 text-xs text-gray-400">
+        <CircleCheck className="h-4 w-4" /> Your calendar only receives events that match your courses and profile.
+      </p>
+    </div>
+  );
+}

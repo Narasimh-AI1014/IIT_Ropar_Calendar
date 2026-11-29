@@ -1,0 +1,20 @@
+﻿C:\codesss\assignmentsssss\iitrpr extension\extension11\manifest.json
+C:\codesss\assignmentsssss\iitrpr extension\extension11\popup.css
+C:\codesss\assignmentsssss\iitrpr extension\extension11\popup.html
+C:\codesss\assignmentsssss\iitrpr extension\extension11\popup.js
+{
+  "manifest_version": 3,
+  "name": "IIT Academic Calendar",
+  "version": "1.0.0",
+  "description": "Sync your timetable and events to Google Calendar with one click.",
+  "action": {
+    "default_title": "IIT Academic Calendar",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage", "identity"],
+  "host_permissions": ["https://www.googleapis.com/*"],
+  "oauth2": {
+    "client_id": "976396022398-jegc38d11h6bsc4vdcg6r4peajkcpf2s.apps.googleusercontent.com",
+    "scopes": ["https://www.googleapis.com/auth/calendar.app.created"]
+  }
+}

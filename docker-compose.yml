@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # 1. Student Frontend (Port 5173)
+  student:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./student:/app
+      - student_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+
+  # 2. Admin Frontend (Port 5175)
+  admin:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./admin:/app
+      - admin_modules:/app/node_modules
+    ports:
+      - "5175:5175"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5175"
+
+  # 3. Faculty Frontend (Port 5176)
+  faculty:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./faculty:/app
+      - faculty_modules:/app/node_modules
+    ports:
+      - "5176:5176"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5176"
+
+  # 4. PostgreSQL Database Container (Port 5433 to your local machine)
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: calendar
+      POSTGRES_USER: calendar
+      POSTGRES_PASSWORD: calendar
+    ports:
+      - "5433:5432"  
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calendar -d calendar"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # 5. Spring Boot Backend Container (Port 8080)
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/calendar
+      DB_USER: calendar
+      DB_PASSWORD: calendar
+      # ─── ADD YOUR VALUES HERE ───
+      JWT_SECRET: your-super-secure-long-32-character-random-string-key
+      GOOGLE_CLIENT_ID: ://googleusercontent.com
+      ALLOWED_DOMAIN: iitrpr.ac.in
+    ports:
+      - "8080:8080"
+
+volumes:
+  student_modules:
+  admin_modules:
+  faculty_modules:
+  db_data:

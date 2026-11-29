@@ -1,0 +1,11 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+
+# Never commit personal data or secrets
+.env
+*.local
+uploads/
